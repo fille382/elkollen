@@ -1147,6 +1147,8 @@ function calcX(){
   const etaMax=hl?etaF(bopt):NaN;
   const kA=v=>v>=1000?[fmt(v/1000,1),'kA']:[fa(v),'A'];
   const items=[['Märkström nedsida I<sub>2n</sub>',fa(I2n),'A','k'],['Märkström uppsida I<sub>1n</sub>',fa(I1n),'A'],['Omsättning U<sub>1</sub>/U<sub>2</sub>',rf,'']];
+  const cG=num('xC'),hc=cG>0&&cG<=1,Pmx=S*cG,pk=v=>v<1?[fmt(v*1000,v<.01?1:0),'W']:[fmt(v,v<10?2:v<100?1:0),'kW'];
+  if(hc)items.push([`Största aktiva effekt vid cos φ ${fmt(cG,2)}`,...pk(Pmx),'k']);
   if(hk)items.push(['Kortslutningsström vid uttagen',...kA(Ik),'kc']);
   items.push(['Spänning nedsida, tomgång',fmt(U20,U20<100?1:0),'V']);
   if(hP){items.push(['Belastning',fmt(beta*100,0),'%',beta>1?'k':''],['Ström nedsida vid lasten',fa(I2),'A']);
@@ -1188,6 +1190,7 @@ function calcX(){
   const st=[
     ['Märkström',`I = S / (${sq}U) &nbsp; I<sub>1n</sub> = ${fmt(S*1000,0)} / (${sq}${fmt(U1,0)}) = <b>${fa(I1n)} A</b> &nbsp; I<sub>2n</sub> = ${fmt(S*1000,0)} / (${sq}${fmt(U2,U2<100?1:0)}) = <b>${fa(I2n)} A</b>`],
     ['Omsättning',`U<sub>1</sub> / U<sub>2</sub> = ${fmt(U1,0)} / ${fmt(U2,U2<100?1:0)} = ${rf}. Strömmen omsätts tvärtom: I<sub>2</sub> ≈ ${rf} · I<sub>1</sub>.`]];
+  if(hc)st.push(['Största aktiva effekt',`P<sub>max</sub> = S<sub>n</sub> · cos φ = ${fmt(S)} · ${fmt(cG,2)} = <b>${pk(Pmx).join(' ')}</b>. Märkeffekten S<sub>n</sub> är skenbar effekt – det är den transformatorn klarar.${cG<1?` Vid cos φ = 1 ryms ${pk(S).join(' ')}, så bättre cos φ (faskompensering) ger mer aktiv effekt ur samma transformator.`:''}${hP&&!lI?` Din last ${pk(P).join(' ')} är ${fmt(P/Pmx*100,0)} % av det.`:''}`]);
   if(!one){
     const w1=vg.H==='D'?`varje lindning får ${fmt(U1,0)} V och bär I<sub>1n</sub> / √3 = ${fa(I1n/R3)} A`:`varje lindning får ${fmt(U1,0)} / √3 = ${fmt(U1/R3,0)} V och bär ${fa(I1n)} A`;
     const w2=vg.L==='d'?`varje lindning får ${fmt(U2,0)} V och bär ${fa(I2n/R3)} A`:vg.L==='y'?`varje lindning får ${fmt(U2,0)} / √3 = ${fmt(U2/R3,0)} V och bär ${fa(I2n)} A`:`varje fas består av två halvlindningar på olika ben, var och en ${fmt(U2,0)} / 3 = ${fmt(U2/3,0)} V. Fasspänningen blir ${fmt(U2/R3,0)} V`;
